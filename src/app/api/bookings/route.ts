@@ -85,9 +85,24 @@ async function sendViaWhatsAppBackend(messageText: string): Promise<boolean> {
           }),
         }
       );
-      return res.ok;
+      if (res.ok) return true;
     } catch {
-      return false;
+      // fall through to next provider
+    }
+  }
+
+  const callMeBotKey = process.env.CALLMEBOT_API_KEY;
+  if (callMeBotKey) {
+    try {
+      const url = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(
+        recipient
+      )}&text=${encodeURIComponent(messageText)}&apikey=${encodeURIComponent(
+        callMeBotKey
+      )}`;
+      const res = await fetch(url, { method: "GET" });
+      if (res.ok) return true;
+    } catch {
+      // fall through to webhook
     }
   }
 
