@@ -159,6 +159,9 @@ export function WhatsAppBookingForm({
     setSubmitError(null);
     if (!validate()) return;
 
+    // Open a tab synchronously during the user gesture so popup blockers don't block WhatsApp fallback
+    const pendingTab = window.open("", "_blank");
+
     setSubmitting(true);
     try {
       const res = await fetch("/api/bookings", {
@@ -169,19 +172,30 @@ export function WhatsAppBookingForm({
       const data = await res.json();
 
       if (!res.ok) {
+        pendingTab?.close();
         setSubmitError(data.error || "Unable to submit your inquiry.");
         return;
       }
 
+      const delivered = Boolean(data.whatsappDelivered);
       setPreparedData({
         reference: data.reference,
         message: data.message,
         whatsappUrl: data.whatsappUrl,
-        whatsappDelivered: Boolean(data.whatsappDelivered),
+        whatsappDelivered: delivered,
       });
       setCopied(false);
       topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+      if (delivered) {
+        pendingTab?.close();
+      } else if (pendingTab) {
+        pendingTab.location.href = data.whatsappUrl;
+      } else {
+        window.location.assign(data.whatsappUrl);
+      }
     } catch {
+      pendingTab?.close();
       setSubmitError("Network error while sending your inquiry. Please try again.");
     } finally {
       setSubmitting(false);
