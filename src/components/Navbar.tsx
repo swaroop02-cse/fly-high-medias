@@ -47,7 +47,7 @@ export function Navbar() {
       <div className="mx-auto max-w-7xl">
         <nav
           aria-label="Primary Navigation"
-          className="smoke-glass flex items-center justify-between rounded-2xl px-4 py-3 sm:px-6"
+          className="flex items-center justify-between rounded-2xl border border-[#C7CDD4]/18 bg-[#0B0D12]/95 px-4 py-3 shadow-[0_16px_48px_rgba(0,0,0,0.78)] backdrop-blur-xl sm:px-6"
         >
           <BrandLogo size="sm" />
 
