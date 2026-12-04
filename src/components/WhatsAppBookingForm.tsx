@@ -76,7 +76,7 @@ interface FormState {
 export function WhatsAppBookingForm({
   defaultCategory = "Movie Promotions",
   heading = "Start Your Campaign",
-  subheading = "Complete the brief below to generate your booking reference and open WhatsApp with your pre-filled campaign inquiry.",
+  subheading = "Complete the brief below to send your campaign inquiry directly from our website.",
 }: WhatsAppBookingFormProps) {
   const [form, setForm] = useState<FormState>({
     name: "",

@@ -45,14 +45,20 @@ async function readBookings(): Promise<BookingRecord[]> {
   }
 }
 
-async function saveBooking(record: BookingRecord): Promise<void> {
-  const existing = await readBookings();
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.writeFile(
-    BOOKINGS_FILE,
-    JSON.stringify([record, ...existing], null, 2),
-    "utf-8"
-  );
+async function saveBooking(record: BookingRecord): Promise<boolean> {
+  try {
+    const existing = await readBookings();
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    await fs.writeFile(
+      BOOKINGS_FILE,
+      JSON.stringify([record, ...existing], null, 2),
+      "utf-8"
+    );
+    return true;
+  } catch (err) {
+    console.error("Failed to persist booking record:", err);
+    return false;
+  }
 }
 
 async function sendViaWhatsAppBackend(messageText: string): Promise<boolean> {
@@ -214,19 +220,21 @@ export async function POST(request: NextRequest) {
       createdAt: new Date().toISOString(),
     };
 
-    await saveBooking(record);
+    const savedToDisk = await saveBooking(record);
 
     return NextResponse.json(
       {
         ok: true,
         reference,
+        savedToDisk,
         whatsappDelivered,
         message: formattedMessage,
         whatsappUrl: buildWhatsAppUrl(formattedMessage),
       },
       { status: 201 }
     );
-  } catch {
+  } catch (err) {
+    console.error("Booking submission error:", err);
     return NextResponse.json(
       { error: "Unable to process booking inquiry. Please try again." },
       { status: 500 }
