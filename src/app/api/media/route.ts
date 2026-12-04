@@ -25,7 +25,7 @@ const ALLOWED_MIME_TYPES = new Set([
   "video/quicktime",
 ]);
 
-const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
+const MAX_FILE_SIZE_BYTES = 1024 * 1024 * 1024; // 1GB
 
 export async function GET() {
   try {
@@ -93,7 +93,7 @@ export async function POST(request: NextRequest) {
 
     if (file.size > MAX_FILE_SIZE_BYTES) {
       return NextResponse.json(
-        { error: "File size exceeds the 50MB limit." },
+        { error: "File size exceeds the 1GB limit." },
         { status: 400 }
       );
     }

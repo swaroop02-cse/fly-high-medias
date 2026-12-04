@@ -144,6 +144,11 @@ export default function AdminMediaPage() {
       return;
     }
 
+    if (file.size > 1024 * 1024 * 1024) {
+      setError("File size exceeds the 1GB limit.");
+      return;
+    }
+
     setSubmitting(true);
     try {
       const formData = new FormData();
@@ -450,7 +455,7 @@ export default function AdminMediaPage() {
 
             <div>
               <label className="mb-1.5 block text-xs font-semibold tracking-[0.14em] text-[#C7CDD4] uppercase">
-                Image or Video File (JPG, PNG, WEBP, GIF, MP4, WEBM, MOV &middot; Max 50MB) *
+                Image or Video File (JPG, PNG, WEBP, GIF, MP4, WEBM, MOV &middot; Max 1GB) *
               </label>
               <input
                 type="file"
